@@ -15,6 +15,7 @@ var id_list = [
 	'customized_video_filename_suffix',
 	'ua', 
 	'use_mobile_api',
+	'download_chinese_dub',
 	'danmu',
 	'use_proxy', 
 	'proxy',

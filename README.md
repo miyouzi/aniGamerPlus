@@ -152,7 +152,7 @@ docker run -td --name anigamerplus \
     "bangumi_dir": "",  // 下載存放目錄, 動畫將會以番劇為單位分資料夾存放
     "temp_dir": "",  // 臨時目錄位置, v9.0 開始下載中文件將會放在這裏, 完成後再轉移至番劇目錄, 留空默認在程序所在目錄的 temp 資料夾下
     "classify_bangumi": true,  // 控制是否建立番劇資料夾
-    "classify_season": false,  // 控制是否建立季度子目錄
+    "classify_season": false,  // 控制是否建立季度子目錄, 中文配音會單獨歸入 ChineseDub 子目錄
     "check_frequency": 5,  // 檢查更新頻率, 單位為分鐘
     "download_cd": 5,  // # 下載冷卻時間(秒)
     "parse_sn_cd": 3,  // sn 页面(即播放界面)解析冷却时间(秒)，必須大於3秒
@@ -205,6 +205,7 @@ docker run -td --name anigamerplus \
     "faststart_movflags": false,  // 是否將影片 metadata 前置, 啓用此功能時在綫觀看會更快播放, 僅在 video_filename_extension 為 mp4 時有效
     "audio_language": false,  // 是否添加音軌標簽
     "use_mobile_api": false,  // 使用移動端API進行影片解析
+    "download_chinese_dub": true,  // 是否下載中文配音劇集, 預設開啟
     "danmu": false, // 是否下載彈幕(已包含動畫瘋內建的關鍵字過濾)
     "danmu_ban_words": [], // 額外過濾彈幕關鍵字(支援python的正規表示式、英文不區分大小寫)
     "check_latest_version": true,  // 是否檢查更新

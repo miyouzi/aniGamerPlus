@@ -54,6 +54,7 @@
     "faststart_movflags": false,
     "audio_language": false,
     "use_mobile_api": false,
+    "download_chinese_dub": true,
     "danmu": false,
     "check_latest_version": true,
     "read_sn_list_when_checking_update": true,

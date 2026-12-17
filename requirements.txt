@@ -3,7 +3,7 @@ flask==1.1.4
 pip-system-certs==4.0
 requests==2.33.0
 chardet==3.0.4
-gevent==23.9.1
+gevent==26.9.0
 flask_basicauth==0.2.0
 flask_sockets==0.2.1
 beautifulsoup4==4.11.1

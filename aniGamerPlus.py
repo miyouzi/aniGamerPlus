@@ -336,6 +336,9 @@ def check_tasks():
         anime = anime['anime']
         err_print(sn, '更新資訊', '正在檢查《' + anime.get_bangumi_name() + '》')
         episode_list = list(anime.get_episode_list().values())
+        if not episode_list and sn_dict[sn]['mode'] != 'single':
+            err_print(sn, '更新資訊', '劇集列表為空, 跳過等待下次檢查', status=1)
+            continue
 
         if sn_dict[sn]['mode'] == 'all':
             # 如果用户选择全部下载 download_mode = 'all'
@@ -525,6 +528,9 @@ def __cui(sn, cui_resolution, cui_download_mode, cui_thread_limit, ep_range,
         anime = anime['anime']
 
         bangumi_list = list(anime.get_episode_list().values())
+        if not bangumi_list:
+            err_print(sn, '下載狀態', '劇集列表為空, 無法選擇目標劇集', status=1)
+            sys.exit(1)
 
         if cui_download_mode == 'largest-sn':
             bangumi_list.sort()

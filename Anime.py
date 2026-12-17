@@ -8,6 +8,7 @@ import shutil
 import traceback
 import Config
 from curl_cffi import requests as curl_requests
+from curl_cffi.requests.exceptions import RequestException as CurlRequestException
 from Danmu import Danmu
 from bs4 import BeautifulSoup
 import re, time, os, platform, subprocess, requests, random, sys
@@ -32,14 +33,7 @@ class Anime:
         self._gost_port = str(gost_port)
 
         self._session = requests.session()
-        if 'firefox' in self._settings['ua'].lower():
-            impersonate = 'firefox'
-        else:
-            impersonate = 'chrome'
-        bf = self._settings.get('browser_fingerprint', {})
-        self._fingerprint_session = curl_requests.Session(impersonate=impersonate
-                                                          , ja3=bf.get('ja3') or None
-                                                          , akamai=bf.get('akamai') or None)
+        self.__init_fingerprint_session()
         self._title = ''
         self._sn = sn
         self._bangumi_name = ''
@@ -80,6 +74,16 @@ class Anime:
             self.__get_episode()  # 提取剧集码，str
             # 提取剧集列表，结构 {'episode': sn}，储存到 self._episode_list, sn 为 int, 考慮到 劇場版 sp 等存在, key 為 str
             self.__get_episode_list()
+
+    def __init_fingerprint_session(self):
+        if 'firefox' in self._settings['ua'].lower():
+            impersonate = 'firefox'
+        else:
+            impersonate = 'chrome'
+        bf = self._settings.get('browser_fingerprint', {})
+        self._fingerprint_session = curl_requests.Session(impersonate=impersonate
+                                                          , ja3=bf.get('ja3') or None
+                                                          , akamai=bf.get('akamai') or None)
 
     def __init_proxy(self):
         if self._settings['use_gost']:
@@ -293,9 +297,12 @@ class Anime:
                     f = self._fingerprint_session.get(req, headers=current_header, cookies=cookies, timeout=10, proxies=proxies)
                 else:
                     f = self._session.get(req, headers=current_header, cookies=cookies, timeout=10)
-            except requests.exceptions.RequestException as e:
+            except (requests.exceptions.RequestException, CurlRequestException) as e:
                 if error_cnt >= max_retry >= 0:
                     raise TryTooManyTimeError('任務狀態: sn=' + str(self._sn) + ' 请求失败次数过多！请求链接：\n%s' % req)
+                if verify_fingerprint:
+                    # 重置会话，避免复用失败的 TLS 连接状态
+                    self.__init_fingerprint_session()
                 err_detail = 'ERROR: 请求失败！except：\n' + str(e) + '\n3s后重试(最多重试' + str(max_retry) + '次)'
                 if show_fail:
                     err_print(self._sn, '任務狀態', err_detail)
@@ -941,7 +948,7 @@ class Anime:
                     root_bangumi_dir = "".join(root_bangumi_dir.rstrip()) # remove tail space if exists
                     sub_dir = "ChineseDub" # add chinese dub sub folder if the bangumi type is "中文配音"
                 elif extra:
-                    root_bangumi_dir = self._bangumi_name_orig.replace("["+str(extra[0])+"]",'') # remove extra name for bangumi root dir
+                    root_bangumi_dir = self._bangumi_name_orig.replace(str(extra[0]), '') # remove extra name for bangumi root dir
                     root_bangumi_dir = "".join(root_bangumi_dir.rstrip()) # remove tail space if exists
                     sub_dir = "Specials" # add special sub folder if the bangumi type is "特別篇"
                 elif self.get_episode() == "電影":

@@ -225,7 +225,7 @@ docker run -td --name anigamerplus \
     },
     "save_logs": true,  // 是否記錄日志, 一天一個日志
     "quantity_of_logs": 7,  // 日志保留數量, 正整數值, 必須大於等於 1, 默認為 7
-    "config_version": 18.0,  // 配置文件版本
+    "config_version": 19.0,  // 配置文件版本
     "database_version": 2.0  // 資料庫版本
 }
 ```

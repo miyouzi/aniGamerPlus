@@ -23,7 +23,7 @@ sn_list_path = os.path.join(working_dir, 'sn_list.txt')
 cookie_path = os.path.join(working_dir, 'cookie.txt')
 logs_dir = os.path.join(working_dir, 'logs')
 aniGamerPlus_version = 'v25.2'
-latest_config_version = 18.0
+latest_config_version = 19.0
 latest_database_version = 2.0
 cookie = None
 max_multi_thread = 5
@@ -83,6 +83,7 @@ def __init_settings():
                 'temp_dir': '',
                 'classify_bangumi': True,  # 控制是否建立番剧目录
                 'classify_season': False,  # 控制是否建立季度子目录
+                'download_chinese_dub': True,  # 是否下载中文配音剧集
                 'check_frequency': 5,  # 检查 cd 时间, 单位分钟
                 'download_cd': 60,  # 下載冷卻時間(秒)
                 'parse_sn_cd': 5,  # sn 页面(即播放界面)解析冷却时间
@@ -397,6 +398,10 @@ def __update_settings(old_settings):  # 升级配置文件
             'ja3': '771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,0-10-65281-17613-43-45-16-5-65037-13-35-27-18-23-11-51,4588-29-23-24,0',
             'akamai': '1:65536;2:0;4:6291456;6:262144|15663105|0|m,a,s,p'
         }
+
+    if 'download_chinese_dub' not in new_settings.keys():
+        # v25.3 新增中文配音下载开关, 默认开启
+        new_settings['download_chinese_dub'] = True
 
     new_settings['config_version'] = latest_config_version
     with open(config_path, 'w', encoding='utf-8') as f:

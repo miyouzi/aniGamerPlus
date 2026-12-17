@@ -60,7 +60,8 @@ class Anime:
         self._proxies = {}
 
         self.season_title_filter = re.compile('第[零一二三四五六七八九十]{1,3}季$')
-        self.extra_title_filter = re.compile('\[(特別篇|中文配音)\]$')
+        self.extra_title_filter = re.compile(r'\[特別篇\]$')
+        self.chinese_dub_title_filter = re.compile(r'\[中文配音\]$')
 
         if self._settings['use_mobile_api']:
             err_print(sn, '解析模式', 'APP解析', display=False)
@@ -232,6 +233,12 @@ class Anime:
             except AttributeError:
                 # 当只有一集时，不存在剧集列表，self._episode_list 只有本身
                 self._episode_list[self._episode] = self._sn
+
+        if not self._settings.get('download_chinese_dub', True):
+            # 按配置跳过中文配音（含中文電影）剧集
+            for ep in list(self._episode_list.keys()):
+                if '中文配音' in ep or ep == '中文電影':
+                    del self._episode_list[ep]
 
     def __init_header(self):
         # 伪装为浏览器
@@ -570,12 +577,15 @@ class Anime:
             # 適配 PLEX 命名規則
             season = re.findall(self.season_title_filter, self._bangumi_name_orig)
             extra = re.findall(self.extra_title_filter, self._bangumi_name_orig)
+            chinese_dub = re.findall(self.chinese_dub_title_filter, self._bangumi_name_orig)
             if season:
                 season_num_string = ''.join(season).replace('第','').replace('季','')
                 season_num = self.get_season_num(season_num_string)
                 episode = '[S' + str(season_num).zfill(self._settings['zerofill']) + 'E' + episode + ']'
+            elif chinese_dub:
+                episode = '[E' + episode + ']' # do not classify season if the bangumi type is "中文配音"
             elif extra:
-                episode = '[E' + episode + ']' # do not classify season if the bangumi type is "特別篇" or "中文配音"
+                episode = '[E' + episode + ']' # do not classify season if the bangumi type is "特別篇"
             elif episode == "電影":
                 episode = '[' + episode + ']' # there is no episode num for "電影"
             else:
@@ -919,16 +929,21 @@ class Anime:
             if self._settings['classify_season']:  # 控制是否建立番剧季度子文件夹
                 season = re.findall(self.season_title_filter, self._bangumi_name_orig)
                 extra = re.findall(self.extra_title_filter, self._bangumi_name_orig)
+                chinese_dub = re.findall(self.chinese_dub_title_filter, self._bangumi_name_orig)
                 if season:
                     season_num_string = ''.join(season).replace('第','').replace('季','')
                     season_num = self.get_season_num(season_num_string)
                     root_bangumi_dir = self._bangumi_name_orig.replace(str(season[0]),'') # remove season name for bangumi root dir
                     root_bangumi_dir = "".join(root_bangumi_dir.rstrip()) # remove tail space if exists
                     sub_dir = "Season "+str(season_num) # add season sub folder
+                elif chinese_dub:
+                    root_bangumi_dir = self._bangumi_name_orig.replace("[中文配音]",'') # remove 中文配音 for bangumi root dir
+                    root_bangumi_dir = "".join(root_bangumi_dir.rstrip()) # remove tail space if exists
+                    sub_dir = "ChineseDub" # add chinese dub sub folder if the bangumi type is "中文配音"
                 elif extra:
                     root_bangumi_dir = self._bangumi_name_orig.replace("["+str(extra[0])+"]",'') # remove extra name for bangumi root dir
                     root_bangumi_dir = "".join(root_bangumi_dir.rstrip()) # remove tail space if exists
-                    sub_dir = "Specials" # add special sub folder if the bangumi type is "特別篇" or "中文配音"
+                    sub_dir = "Specials" # add special sub folder if the bangumi type is "特別篇"
                 elif self.get_episode() == "電影":
                     root_bangumi_dir = self._bangumi_name_orig.replace("[電影]",'') # remove 電影 for bangumi root dir
                     sub_dir = "Movie" # add movie sub folder if the bangumi type is "電影"

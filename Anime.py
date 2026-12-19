@@ -220,19 +220,18 @@ class Anime:
         else:
             try:
                 season_section = self._src.find('section', 'season')
-                p_tags = season_section.find_all('p')
                 # https://github.com/miyouzi/aniGamerPlus/issues/9
                 # 样本 https://ani.gamer.com.tw/animeVideo.php?sn=10210
                 # 20190413 动画疯将特别篇分离
-                # 每个分类的标题 <p> 后紧跟该分类的 <ul>，按所属分类加前缀。
-                # 不能按“集数数字重复次数”取 p 的下标：特別篇只有1集、中文配音有13集时，
-                # 中文配音第2集起会被错误地加上「特別篇」前缀。
-                for p_tag in p_tags:
-                    category = p_tag.get_text(strip=True)
-                    ul_tag = p_tag.find_next_sibling('ul')
-                    if ul_tag is None:
+                # 按顺序遍历分类标题 <p> 和剧集列表 <ul>，按所属分类加前缀。
+                # 只有本篇单一分类时（如 sn=52966），页面可能只有 <ul> 而没有 <p>本篇</p>，
+                # 此时默认按本篇处理。
+                category = '本篇'
+                for child in season_section.find_all(['p', 'ul'], recursive=False):
+                    if child.name == 'p':
+                        category = child.get_text(strip=True)
                         continue
-                    for i in ul_tag.find_all('a'):
+                    for i in child.find_all('a'):
                         sn = int(i['href'].replace('?sn=', ''))
                         ep = str(i.string)
                         if category == '本篇':

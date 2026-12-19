@@ -213,23 +213,26 @@ class Anime:
                         self._episode_list['中文電影'] = int(_sn["videoSn"])
         else:
             try:
-                a = self._src.find('section', 'season').find_all('a')
-                p = self._src.find('section', 'season').find_all('p')
+                season_section = self._src.find('section', 'season')
+                p_tags = season_section.find_all('p')
                 # https://github.com/miyouzi/aniGamerPlus/issues/9
                 # 样本 https://ani.gamer.com.tw/animeVideo.php?sn=10210
                 # 20190413 动画疯将特别篇分离
-                index_counter = {}  # 记录剧集数字重复次数, 用作列表类型的索引 ('本篇', '特別篇')
-                if len(p) > 0:
-                    p = list(map(lambda x: x.contents[0], p))
-                for i in a:
-                    sn = int(i['href'].replace('?sn=', ''))
-                    ep = str(i.string)
-                    if ep not in index_counter.keys():
-                        index_counter[ep] = 0
-                    if ep in self._episode_list.keys():
-                        index_counter[ep] = index_counter[ep] + 1
-                        ep = p[index_counter[ep]] + ep
-                    self._episode_list[ep] = sn
+                # 每个分类的标题 <p> 后紧跟该分类的 <ul>，按所属分类加前缀。
+                # 不能按“集数数字重复次数”取 p 的下标：特別篇只有1集、中文配音有13集时，
+                # 中文配音第2集起会被错误地加上「特別篇」前缀。
+                for p_tag in p_tags:
+                    category = p_tag.get_text(strip=True)
+                    ul_tag = p_tag.find_next_sibling('ul')
+                    if ul_tag is None:
+                        continue
+                    for i in ul_tag.find_all('a'):
+                        sn = int(i['href'].replace('?sn=', ''))
+                        ep = str(i.string)
+                        if category == '本篇':
+                            self._episode_list[ep] = sn
+                        else:
+                            self._episode_list[category + ep] = sn
             except AttributeError:
                 # 当只有一集时，不存在剧集列表，self._episode_list 只有本身
                 self._episode_list[self._episode] = self._sn
@@ -237,7 +240,7 @@ class Anime:
         if not self._settings.get('download_chinese_dub', True):
             # 按配置跳过中文配音（含中文電影）剧集
             for ep in list(self._episode_list.keys()):
-                if '中文配音' in ep or ep == '中文電影':
+                if '中文配音' in ep or '中文電影' in ep:
                     del self._episode_list[ep]
 
     def __init_header(self):

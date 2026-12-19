@@ -206,7 +206,7 @@ docker run -td --name anigamerplus \
     "faststart_movflags": false,  // 是否將影片 metadata 前置, 啓用此功能時在綫觀看會更快播放, 僅在 video_filename_extension 為 mp4 時有效
     "audio_language": false,  // 是否添加音軌標簽
     "use_mobile_api": false,  // 使用移動端API進行影片解析
-    "download_chinese_dub": true,  // 中文配音開關, 是否下載中文配音（含中文電影）劇集, 預設開啟; 設為 false 時只下載普通劇集
+    "download_chinese_dub": true,  // 中文配音開關, 是否下載中文配音（含中文電影、中文特別篇）劇集, 預設開啟; 設為 false 時只下載普通劇集
     "danmu": false, // 是否下載彈幕(已包含動畫瘋內建的關鍵字過濾)
     "danmu_ban_words": [], // 額外過濾彈幕關鍵字(支援python的正規表示式、英文不區分大小寫)
     "check_latest_version": true,  // 是否檢查更新
@@ -230,7 +230,7 @@ docker run -td --name anigamerplus \
 }
 ```
 
-**`download_chinese_dub`（中文配音開關）：** 預設為 `true`，會下載中文配音劇集（含中文電影）；設為 `false` 時從劇集列表中過濾這些劇集，只處理普通劇集。開啟 `classify_season` 時，中文配音會單獨歸入 `ChineseDub` 子目錄。
+**`download_chinese_dub`（中文配音開關）：** 預設為 `true`，會下載中文配音劇集（含中文電影、中文特別篇）；設為 `false` 時從劇集列表中過濾這些劇集，只處理普通劇集。開啟 `classify_season` 時，中文配音會單獨歸入 `ChineseDub` 子目錄。
 
 模式僅支援在 **latest**, **all**, **largest-sn** 三個中選一個, 錯詞及其他詞將會重置為**latest**模式
 
@@ -428,7 +428,7 @@ sqlite3資料庫, 可以使用 [SQLite Expert](http://www.sqliteexpert.com/) 等
 參數:
 ```
 >python3 aniGamerPlus.py -h
-當前aniGamerPlus版本: v24.4
+當前aniGamerPlus版本: v26.1
 usage: aniGamerPlus.py [-h] [--sn SN] [--resolution {360,480,540,576,720,1080}] [--download_mode {single,latest,largest-sn,multi,all,range,list,sn-list,sn-range,db}]
                        [--thread_limit THREAD_LIMIT] [--current_path] [--episodes EPISODES] [--no_classify] [--user_command] [--information_only] [--danmu] [--my_anime]
 

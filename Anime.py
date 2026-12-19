@@ -213,6 +213,8 @@ class Anime:
                         self._episode_list[f'特別篇{_sn["episode"]}'] = int(_sn["videoSn"])
                     elif _type == '3': # 中文配音
                         self._episode_list[f'中文配音{_sn["episode"]}'] = int(_sn["videoSn"])
+                    elif _type == '5': # 中文特別篇
+                        self._episode_list[f'中文特別篇{_sn["episode"]}'] = int(_sn["videoSn"])
                     else: # 中文電影
                         self._episode_list['中文電影'] = int(_sn["videoSn"])
         else:
@@ -242,9 +244,9 @@ class Anime:
                 self._episode_list[self._episode] = self._sn
 
         if not self._settings.get('download_chinese_dub', True):
-            # 按配置跳过中文配音（含中文電影）剧集
+            # 按配置跳过中文配音（含中文電影、中文特別篇）剧集
             for ep in list(self._episode_list.keys()):
-                if '中文配音' in ep or '中文電影' in ep:
+                if '中文配音' in ep or '中文電影' in ep or '中文特別篇' in ep:
                     del self._episode_list[ep]
 
     def __init_header(self):

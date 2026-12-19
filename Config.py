@@ -22,7 +22,7 @@ config_path = os.path.join(working_dir, 'config.json')
 sn_list_path = os.path.join(working_dir, 'sn_list.txt')
 cookie_path = os.path.join(working_dir, 'cookie.txt')
 logs_dir = os.path.join(working_dir, 'logs')
-aniGamerPlus_version = 'v25.3'
+aniGamerPlus_version = 'v26.1'
 latest_config_version = 19.0
 latest_database_version = 2.0
 cookie = None
@@ -83,7 +83,7 @@ def __init_settings():
                 'temp_dir': '',
                 'classify_bangumi': True,  # 控制是否建立番剧目录
                 'classify_season': False,  # 控制是否建立季度子目录
-                'download_chinese_dub': True,  # 是否下载中文配音剧集
+                'download_chinese_dub': True,  # 是否下载中文配音剧集（含中文電影、中文特別篇）
                 'check_frequency': 5,  # 检查 cd 时间, 单位分钟
                 'download_cd': 60,  # 下載冷卻時間(秒)
                 'parse_sn_cd': 5,  # sn 页面(即播放界面)解析冷却时间
